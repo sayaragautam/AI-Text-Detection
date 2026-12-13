@@ -57,4 +57,3 @@ if st.button("Detect Text", type="primary"):
 st.divider()
 
 st.caption("AI Text Detection Project | Machine Learning and Artificial Intelligence")
-st.caption("AI Text Detection Project | Machine Learning and Artificial Intelligence")
