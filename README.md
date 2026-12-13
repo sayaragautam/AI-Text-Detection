@@ -103,7 +103,7 @@ streamlit run app/app.py
 
 ### Step 4: Open the application
 
-Visit http://localhost:8501
+Visit  https://ai-text-detector-sayara.streamlit.app
 
 ## 8. Limitations
 
