@@ -17,4 +17,8 @@ venv/
 
 # Dataset files (keep locally)
 data/raw/*.csv
-data/processed/*.csv.venv/
+data/processed/*.csv
+
+# Local virtual environment
+.venv/
+
