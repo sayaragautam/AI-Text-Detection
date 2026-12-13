@@ -1,13 +1,13 @@
-import streamlit as st
-import joblib
+import sys
 from pathlib import Path
 
-# Find the project folder
-PROJECT_DIR = Path(__file__).resolve().parent.parent
+import streamlit as st
 
-# Load our trained machine learning model
-MODEL_PATH = PROJECT_DIR / "models" / "text_detector_pipeline.joblib"
-model = joblib.load(MODEL_PATH)
+# Let the app use the code inside the src folder
+PROJECT_DIR = Path(__file__).resolve().parent.parent
+sys.path.append(str(PROJECT_DIR / "src"))
+
+from predict import predict_text
 
 # Configure the website
 st.set_page_config(
@@ -15,6 +15,14 @@ st.set_page_config(
     page_icon="🤖",
     layout="centered"
 )
+
+# Sidebar with information about the model
+st.sidebar.header("About the Model")
+st.sidebar.write("**Model:** Logistic Regression")
+st.sidebar.write("**Features:** TF-IDF (words and word pairs)")
+st.sidebar.write("**Test accuracy:** about 93%")
+st.sidebar.write("**Dataset:** Human AI Text Classification (Hugging Face)")
+st.sidebar.write("**Tip:** Longer texts (50+ words) give more reliable results.")
 
 # Website title
 st.title("🤖 AI Text Detector")
@@ -35,6 +43,10 @@ user_text = st.text_area(
     placeholder="Type or paste your text here..."
 )
 
+# Show how long the text is
+word_count = len(user_text.split())
+st.caption("Words: " + str(word_count) + " | Characters: " + str(len(user_text)))
+
 # Prediction button
 if st.button("Detect Text", type="primary"):
 
@@ -42,12 +54,35 @@ if st.button("Detect Text", type="primary"):
         st.warning("Please enter at least 20 characters.")
 
     else:
-        prediction = model.predict([user_text])[0]
+        label, ai_probability = predict_text(user_text)
+        human_probability = 1 - ai_probability
 
-        if prediction == 0:
-            st.success("Prediction: Likely Human-Written ✍️")
+        # Show the result
+        if ai_probability >= 0.5:
+            st.error("Prediction: " + label + " 🤖")
         else:
-            st.error("Prediction: Likely AI-Generated 🤖")
+            st.success("Prediction: " + label + " ✍️")
+
+        # Show both probabilities side by side
+        col1, col2 = st.columns(2)
+        col1.metric("Human Probability", str(round(human_probability * 100, 1)) + "%")
+        col2.metric("AI Probability", str(round(ai_probability * 100, 1)) + "%")
+
+        st.progress(float(ai_probability), text="0% = Human  →  100% = AI")
+
+        # How sure is the model?
+        confidence = max(ai_probability, human_probability)
+
+        if confidence >= 0.9:
+            st.write("**Confidence:** High")
+        elif confidence >= 0.7:
+            st.write("**Confidence:** Medium")
+        else:
+            st.write("**Confidence:** Low (the model is not sure about this text)")
+
+        # Short texts are less accurate (see our error analysis)
+        if word_count < 50:
+            st.info("Your text is short, so this prediction is less reliable.")
 
         st.caption(
             "This is a machine learning prediction, not definitive proof "
