@@ -107,7 +107,7 @@ Visit http://localhost:8501
 
 ## 8. Limitations
 
-- The model may sometimes incorrectly classify human-written or AI-generated text.
-- Its performance depends on the training dataset.
-- It may not perform equally well on every writing style or newer AI-generated text.
-- Predictions should
+- Predictions may sometimes be incorrect.
+- Performance depends on the training dataset.
+- The model may struggle with different writing styles.
+- Results are not definitive proof of authorship.
