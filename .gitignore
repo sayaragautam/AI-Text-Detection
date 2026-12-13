@@ -17,4 +17,4 @@ venv/
 
 # Dataset files (keep locally)
 data/raw/*.csv
-data/processed/*.csv
+data/processed/*.csv.venv/
